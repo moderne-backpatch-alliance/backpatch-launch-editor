@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.13.3-backpatch-00002
+release: 2.13.3-backpatch-00003
 baseline: v2.13.2+backpatch.baseline
 fixes:
   - cve: CVE-2026-112942
@@ -18,12 +18,20 @@ fixes:
     basis: adapted
     artifacts:
       - launch-editor
-    note: "New in this release; upstream's fix in 2.14.2 (3c2f9bf), applied to 2.13.2 together with its prerequisite ecdfce1, which moves the Windows command construction into construct-windows-launch-command.js. On Windows, a file argument containing a percent sign or a line break is now refused and reported through the error callback instead of being passed to CMD, which would expand variable expressions in it before the caret escapes apply: a file name containing a percent sign can no longer be opened in the editor on Windows. It closes the advisory: launch-editor: escapeCmdArgs() omits % escaping on Windows."
+    note: "Carried from 2.13.3-backpatch-00002; upstream's fix in 2.14.2 (3c2f9bf), applied to 2.13.2 together with its prerequisite ecdfce1, which moves the Windows command construction into construct-windows-launch-command.js. On Windows, a file argument containing a percent sign or a line break is now refused and reported through the error callback instead of being passed to CMD, which would expand variable expressions in it before the caret escapes apply: a file name containing a percent sign can no longer be opened in the editor on Windows. It closes the advisory: launch-editor: escapeCmdArgs() omits % escaping on Windows."
+  - cve: CVE-2026-112944
+    upstream_fix_url: https://github.com/vitejs/launch-editor/commit/f6e6701bb1f16f2dd242b321374f1b6cca6eb6d4
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-112944
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-launch-editor/compare/0a716699dd74~1...215ed484f69f
+    basis: adapted
+    artifacts:
+      - launch-editor
+    note: "New in this release; upstream's fix in 2.14.2 (f6e6701), applied to 2.13.2 together with its prerequisite 658cb71, which moves the WSL and file-only argument handling from index.js into get-args.js. A file name is now passed to the editor as an absolute path (on WSL as a relative path starting with ./), so a file name that begins like an editor option can no longer be read by the editor as an option. It closes the advisory: launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors."
 tests:
-  commit: 303a8ab1c88c6099a51db14a16a29e5d56a60e59
+  commit: 215ed484f69f705ae9082ef34cf785089998b034
   command: npm pack --ignore-scripts in packages/launch-editor, then node --test on packages/launch-editor's *.test.js in the tested tree with the packed files laid over packages/launch-editor, each TAP result recorded into the JUnit report
   runtime: Node.js v22.16.0, macOS 27.2 arm64
-  report: launch-editor-2.13.3-backpatch-00002-tests.zip
-  report_sha256: 0546b6719804be5b2b7e0bd5916324ed29571c48504cf372e6d7e4270dd2bc18
+  report: launch-editor-2.13.3-backpatch-00003-tests.zip
+  report_sha256: db5b4c226f782559c220372540cdc36779e28ea5997d31d91acb000089992fc2
   result: pass
-  note: "upstream's node:test files of packages/launch-editor (node --test, every *.test.js) on the packed package's files at the tested commit: 16 tests, 16 passed, 0 failed, 0 skipped. The CVE tests (packages/launch-editor/construct-windows-launch-command.test.js), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 13 tests, 13 passed, 0 failed, 0 skipped. Built with no build step, npm pack --ignore-scripts in packages/launch-editor in a directory named launch-editor, 7 of npmjs's 9 files for 2.13.2 are identical; the rest are index.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build. The package keeps npmjs's file list plus construct-windows-launch-command.js, parse-file.js, which the fix adds to the runtime; construct-windows-launch-command.test.js, parse-file.test.js, which this line's fixes add, are left out of it; they are at the tested commit and their results are in the report."
+  note: "upstream's node:test files of packages/launch-editor (node --test, every *.test.js) on the packed package's files at the tested commit: 69 tests, 69 passed, 0 failed, 0 skipped. The CVE tests (packages/launch-editor/get-args.test.js), with this release's production lines reverted at the tested commit: 53 tests, 39 passed, 14 failed, 0 skipped; with them: 53 tests, 53 passed, 0 failed, 0 skipped. Built with no build step, npm pack --ignore-scripts in packages/launch-editor in a directory named launch-editor, 6 of npmjs's 9 files for 2.13.2 are identical; the rest are get-args.js, index.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build. The package keeps npmjs's file list plus construct-windows-launch-command.js, parse-file.js, which the fix adds to the runtime; construct-windows-launch-command.test.js, get-args.test.js, parse-file.test.js, which this line's fixes add, are left out of it; they are at the tested commit and their results are in the report."
