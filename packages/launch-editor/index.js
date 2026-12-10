@@ -9,13 +9,12 @@
  */
 
 const fs = require('fs')
-const os = require('os')
 const path = require('path')
 const colors = require('picocolors')
 const childProcess = require('child_process')
 
 const guessEditor = require('./guess')
-const getArgumentsForPosition = require('./get-args')
+const getArgumentsForFile = require('./get-args')
 const constructWindowsLaunchCommand = require('./construct-windows-launch-command')
 const parseFile = require('./parse-file')
 
@@ -72,26 +71,8 @@ function launchEditor (file, specifiedEditor, onErrorCallback) {
     return
   }
 
-  if (
-    process.platform === 'linux' &&
-    fileName.startsWith('/mnt/') &&
-    /Microsoft/i.test(os.release())
-  ) {
-    // Assume WSL / "Bash on Ubuntu on Windows" is being used, and
-    // that the file exists on the Windows file system.
-    // `os.release()` is "4.4.0-43-Microsoft" in the current release
-    // build of WSL, see: https://github.com/Microsoft/BashOnWindows/issues/423#issuecomment-221627364
-    // When a Windows editor is specified, interop functionality can
-    // handle the path translation, but only if a relative path is used.
-    fileName = path.relative('', fileName)
-  }
-
-  if (lineNumber) {
-    const extraArgs = getArgumentsForPosition(editor, fileName, lineNumber, columnNumber)
-    args.push.apply(args, extraArgs)
-  } else {
-    args.push(fileName)
-  }
+  const extraArgs = getArgumentsForFile(editor, fileName, lineNumber, columnNumber)
+  args.push.apply(args, extraArgs)
 
   let launchCommand
   if (process.platform === 'win32') {
