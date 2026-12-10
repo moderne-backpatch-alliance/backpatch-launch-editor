@@ -93,6 +93,16 @@ function launchEditor (file, specifiedEditor, onErrorCallback) {
     args.push(fileName)
   }
 
+  let launchCommand
+  if (process.platform === 'win32') {
+    try {
+      launchCommand = constructWindowsLaunchCommand(editor, args)
+    } catch (error) {
+      onErrorCallback(fileName, error.message)
+      return
+    }
+  }
+
   if (_childProcess && isTerminalEditor(editor)) {
     // There's an existing editor process already and it's attached
     // to the terminal, so go kill it. Otherwise two separate editor
@@ -101,7 +111,6 @@ function launchEditor (file, specifiedEditor, onErrorCallback) {
   }
 
   if (process.platform === 'win32') {
-    const launchCommand = constructWindowsLaunchCommand(editor, args)
     _childProcess = childProcess.exec(launchCommand, {
       stdio: 'inherit',
       shell: true
